@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Python Academy PRO</title>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+body{
+  font-family: Arial;
+  background:#0b1220;
+  color:white;
+  text-align:center;
+}
+
+.card{
+  width:380px;
+  margin:20px auto;
+  background:#1e293b;
+  padding:20px;
+  border-radius:12px;
+}
+
+button{
+  padding:10px;
+  margin:5px;
+  background:#22c55e;
+  border:none;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{background:#16a34a;}
+
+pre{
+  background:#0b1220;
+  padding:10px;
+  border-radius:6px;
+  text-align:left;
+}
+
+.hidden{display:none;}
+
+/* Certificate */
+.cert{
+  background:white;
+  color:black;
+  padding:15px;
+  border:6px solid #22c55e;
+  border-radius:10px;
+}
+
+.title{
+  color:#16a34a;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.small{font-size:12px;color:#555;}
+
+@media print{
+  button{display:none;}
+  body{background:white;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+  <h2>🐍 Python Academy PRO</h2>
+
+  <input id="user" placeholder="اسم المستخدم">
+  <input id="pass" type="password" placeholder="كلمة المرور">
+
+  <button onclick="login()">دخول</button>
+</div>
+
+<!-- APP -->
+<div class="card hidden" id="appBox">
+
+  <h2>مرحبا 👋 <span id="name"></span></h2>
+
+  <p>Level: <span id="level">1</span>/10</p>
+  <p>Question: <span id="qnum">1</span>/10</p>
+  <p>Score: <span id="score">0</span></p>
+
+  <hr>
+
+  <h3 id="qtext"></h3>
+  <div id="answers"></div>
+
+  <p id="result"></p>
+</div>
+
+<!-- LEVEL CERT -->
+<div class="card hidden" id="certBox">
+
+  <div class="title">🐍 Python Academy PRO</div>
+
+  <h2 id="certUser"></h2>
+
+  <p id="certLevel"></p>
+
+  <p>Score: <span id="finalScore"></span>/10</p>
+
+  <p class="small">“Consistency builds mastery in programming.”</p>
+
+  <button onclick="nextLevel()">Next Level</button>
+  <button onclick="downloadCert()">📥 Download</button>
+  <button onclick="shareCert()">📤 Share</button>
+</div>
+
+<!-- FINAL CERT -->
+<div class="card hidden" id="finalCert">
+
+  <div class="title">🎓 GRADUATION CERTIFICATE</div>
+
+  <h2 id="finalUser"></h2>
+
+  <p><b>Python Academy PRO</b></p>
+
+  <p>
+    This certificate is awarded for completing all 10 Levels of Python training.
+  </p>
+
+  <p>
+    The learner has demonstrated consistency, logic thinking, and programming fundamentals mastery.
+  </p>
+
+  <p><b>Created by: Python Academy PRO Team</b></p>
+
+  <p class="small">“Your journey in programming has just begun.”</p>
+
+  <button onclick="downloadFinal()">📥 Download Final</button>
+  <button onclick="shareFinal()">📤 Share Final</button>
+</div>
+
+<script>
+
+let userName="";
+let level=1;
+let qIndex=0;
+let score=0;
+
+// 10 Levels × 10 Questions
+const questions=[
+  {q:"2+3 =", a:["5","6","7"], c:0},
+  {q:"Python لغة؟", a:["برمجة","لعبة","متصفح"], c:0},
+  {q:"print تستخدم ل؟", a:["عرض","حذف","تخزين"], c:0},
+  {q:"if معناها؟", a:["شرط","حلقة","نص"], c:0},
+  {q:"for تستخدم ل؟", a:["تكرار","قرار","كسر"], c:0},
+  {q:"list معناها؟", a:["قائمة","رقم","نص"], c:0},
+  {q:"== معناها؟", a:["مقارنة","جمع","طرح"], c:0},
+  {q:"type(5)?", a:["int","str","bool"], c:0},
+  {q:"range(3)?", a:["0-2","1-3","0-3"], c:0},
+  {q:"Python سهلة؟", a:["نعم","لا","صعب"], c:0}
+];
+
+// LOGIN
+function login(){
+  userName=user.value;
+
+  loginBox.classList.add("hidden");
+  appBox.classList.remove("hidden");
+
+  document.getElementById("name").innerText=userName;
+
+  loadQ();
+}
+
+// LOAD QUESTION
+function loadQ(){
+  let q=questions[qIndex];
+
+  qtext.innerText=q.q;
+  qnum.innerText=qIndex+1;
+
+  answers.innerHTML="";
+
+  q.a.forEach((a,i)=>{
+    let b=document.createElement("button");
+    b.innerText=a;
+    b.onclick=()=>check(i);
+    answers.appendChild(b);
+  });
+}
+
+// CHECK ANSWER
+function check(i){
+
+  let q=questions[qIndex];
+
+  if(i===q.c){
+    score++;
+    result.innerText="✔ صح";
+  }else{
+    result.innerText="❌ خطأ";
+  }
+
+  document.getElementById("score").innerText=score;
+
+  qIndex++;
+
+  if(qIndex>=10){
+    showLevelCert();
+  }else{
+    loadQ();
+  }
+}
+
+// LEVEL CERTIFICATE
+function showLevelCert(){
+
+  appBox.classList.add("hidden");
+  certBox.classList.remove("hidden");
+
+  certUser.innerText=userName;
+  certLevel.innerText="Level "+level+" Completed";
+  finalScore.innerText=score;
+}
+
+// NEXT LEVEL OR FINAL
+function nextLevel(){
+
+  certBox.classList.add("hidden");
+
+  if(level === 10){
+    showFinalCert();
+    return;
+  }
+
+  level++;
+  qIndex=0;
+  score=0;
+
+  appBox.classList.remove("hidden");
+  loadQ();
+}
+
+// FINAL CERTIFICATE
+function showFinalCert(){
+
+  finalCert.classList.remove("hidden");
+
+  document.getElementById("finalUser").innerText=userName;
+}
+
+// DOWNLOAD LEVEL CERT
+function downloadCert(){
+  html2canvas(certBox).then(canvas=>{
+    let a=document.createElement("a");
+    a.download="level_certificate.png";
+    a.href=canvas.toDataURL();
+    a.click();
+  });
+}
+
+// SHARE LEVEL CERT
+function shareCert(){
+  html2canvas(certBox).then(canvas=>{
+    canvas.toBlob(blob=>{
+      let file=new File([blob],"cert.png",{type:"image/png"});
+
+      if(navigator.share){
+        navigator.share({
+          title:"Python Certificate",
+          text:"I completed a level in Python Academy PRO 🐍",
+          files:[file]
+        });
+      }
+    });
+  });
+}
+
+// DOWNLOAD FINAL
+function downloadFinal(){
+  html2canvas(finalCert).then(canvas=>{
+    let a=document.createElement("a");
+    a.download="final_certificate.png";
+    a.href=canvas.toDataURL();
+    a.click();
+  });
+}
+
+// SHARE FINAL
+function shareFinal(){
+  html2canvas(finalCert).then(canvas=>{
+    canvas.toBlob(blob=>{
+      let file=new File([blob],"final.png",{type:"image/png"});
+
+      if(navigator.share){
+        navigator.share({
+          title:"Graduation Certificate",
+          text:"I completed all Python Levels 🐍🎓",
+          files:[file]
+        });
+      }
+    });
+  });
+}
+
+</script>
+
+</body>
+</html>
